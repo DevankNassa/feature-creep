@@ -27,6 +27,7 @@ struct Experiment: Identifiable {
 extension Experiment {
     /// Add new experiments here, newest at the top.
     @MainActor static let all: [Experiment] = [
+        .thumbFan,
         .haptics,
     ]
 }

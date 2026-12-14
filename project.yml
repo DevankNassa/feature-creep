@@ -1,0 +1,47 @@
+# XcodeGen spec. The .xcodeproj is generated from this file (in CI, or with
+# `xcodegen generate` on a Mac) and is never committed.
+name: FeatureCreep
+options:
+  bundleIdPrefix: com.devanknassa
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"  # Swift 5 mode keeps experiments quick; raise later
+    DEVELOPMENT_TEAM: UK57D99LUD
+targets:
+  FeatureCreep:
+    type: application
+    platform: iOS
+    sources:
+      - FeatureCreep
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.devanknassa.featurecreep
+        PRODUCT_NAME: FeatureCreep
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: FeatureCreep/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Feature Creep
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # No custom encryption: skips the export compliance question in TestFlight.
+        ITSAppUsesNonExemptEncryption: false
+schemes:
+  FeatureCreep:
+    build:
+      targets:
+        FeatureCreep: all
+    archive:
+      config: Release

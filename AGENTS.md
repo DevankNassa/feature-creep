@@ -25,7 +25,7 @@ The only test device is an iPhone 17 (iOS 26, supports Foundation Models). It in
 
 ## Stack
 - SwiftUI, iOS 18.0 minimum, Swift 5 language mode (Swift 6 strict concurrency is off on purpose to keep experiments quick). Use `#available(iOS 26, *)` for newer APIs such as Foundation Models.
-- Builds use Xcode 26.6 on the `macos-26` GitHub runner.
+- Builds use Xcode 27 (the image default, 27.1 as of 2026-12; iOS 27 SDK) on the `xcode-27` GitHub runner. Apple requires the iOS 27 SDK for uploads from April 2027 (ITMS-90725), so don't go back to `macos-26` (Xcode 26.6 = iOS 26.5 SDK). The app still targets iOS 18+, so it runs on the iOS 26 test phone.
 - `ITSAppUsesNonExemptEncryption = false`, so TestFlight skips the export-compliance question.
 - Version: `MARKETING_VERSION` in `project.yml`. Build number: the release workflow's run number.
 - The app icon is a placeholder (orange square, white "FC") at `FeatureCreep/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png`: 1024×1024 PNG, no alpha channel (App Store Connect rejects icons with alpha).

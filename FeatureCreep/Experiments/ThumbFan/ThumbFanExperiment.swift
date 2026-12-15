@@ -8,7 +8,7 @@ extension Experiment {
     @MainActor static let thumbFan = Experiment(
         id: "thumb-fan",
         title: "Thumb Fan",
-        summary: "Sweep from the corner, count haptic ticks, let go to open an app",
+        summary: "Swipe anywhere with either hand, count haptic ticks, let go to open an app",
         systemImage: "hand.point.up.left.fill"
     ) {
         ThumbFanView()

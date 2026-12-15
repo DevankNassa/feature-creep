@@ -166,3 +166,14 @@ the phone and changed:
 7. Right hand only at first, or both from the start?
 8. Open on release, or after a short hold on the slot?
 9. Is a brief flash of the Shortcuts app acceptable for slots like Camera?
+
+## 2026-12-16: swipe anywhere replaces the fan
+
+Mockups: row B of the "Thumb Fan launcher mockups" canvas. The fan around the
+bottom-right corner is gone. Touch down anywhere; slots line up along a lane
+from that point, and distance travelled along the swipe direction picks the
+slot (28 pt before slot 1, then one slot and one tick per "Distance per slot",
+72 pt by default, 48–120 in Settings). Past the last slot keeps the last one;
+sliding back to the start and lifting cancels. Direction is a setting: Auto
+(start on the right half and slots run left, on the left half they run right,
+so either hand works), Left, Right, Up or Down. Code: `SwipeLayout.swift`.

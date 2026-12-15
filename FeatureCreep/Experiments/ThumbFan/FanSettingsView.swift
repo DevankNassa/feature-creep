@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Slots (order is what the ticks count, so reordering matters) and haptics.
+/// Swipe direction and spacing, slots (order is what the ticks count, so
+/// reordering matters) and haptics.
 struct FanSettingsView: View {
     @Bindable var store: FanStore
     @Environment(\.dismiss) private var dismiss
@@ -9,6 +10,56 @@ struct FanSettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Picker("Swipe direction", selection: $store.direction) {
+                        ForEach(SwipeDirection.allCases) { direction in
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(direction.label)
+                                    if let detail = direction.detail {
+                                        Text(detail)
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            } icon: {
+                                Image(systemName: direction.symbol)
+                            }
+                            .tag(direction)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: {
+                    Text("Swipe direction")
+                } footer: {
+                    Text("Auto works for either hand with nothing to change. Pick a fixed direction if Auto guesses wrong.")
+                }
+
+                Section {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Text("Distance per slot")
+                            Spacer()
+                            Text("\(Int(store.spacing)) pt")
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        }
+                        HStack(spacing: 10) {
+                            Text("Short").font(.footnote).foregroundStyle(.secondary)
+                            Slider(value: $store.spacing, in: FanStore.spacingRange, step: 4)
+                                .accessibilityLabel("Distance per slot")
+                                .accessibilityValue("\(Int(store.spacing)) points")
+                            Text("Long").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text("Tick spacing")
+                } footer: {
+                    Text("How far your thumb moves for each slot. Longer is easier to count without looking.")
+                }
+
                 Section {
                     ForEach($store.slots) { $slot in
                         NavigationLink {
@@ -38,7 +89,7 @@ struct FanSettingsView: View {
                 HapticSection(title: "Tick on each slot", options: FanFeel.tickOptions,
                               feel: $store.haptics.tick, strength: $store.haptics.tickStrength,
                               tester: tester,
-                              footer: "Plays as your thumb enters each slot while sweeping.")
+                              footer: "Plays as your thumb enters each slot while swiping.")
                 HapticSection(title: "On open", options: FanFeel.openOptions,
                               feel: $store.haptics.open, strength: $store.haptics.openStrength,
                               tester: tester,
@@ -46,13 +97,13 @@ struct FanSettingsView: View {
                 HapticSection(title: "On cancel", options: FanFeel.cancelOptions,
                               feel: $store.haptics.cancel, strength: $store.haptics.cancelStrength,
                               tester: tester,
-                              footer: "Plays when you slide back to the corner and let go. No haptics at all? Check Settings → Sounds & Haptics → System Haptics.")
+                              footer: "Plays when you slide back to where you started and let go. No haptics at all? Check Settings → Sounds & Haptics → System Haptics.")
 
                 Section {
                     Button("Reset haptics") {
                         store.haptics = HapticSettings()
                     }
-                    Button("Reset slots and haptics to defaults", role: .destructive) {
+                    Button("Reset everything to defaults", role: .destructive) {
                         store.resetToDefaults()
                     }
                 } footer: {

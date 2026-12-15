@@ -94,6 +94,12 @@ final class FanStore {
 
     var slots: [FanSlot] { didSet { save() } }
     var haptics: HapticSettings { didSet { save() } }
+    var direction: SwipeDirection { didSet { save() } }
+    /// Travel per slot, in points.
+    var spacing: Double { didSet { save() } }
+
+    static let spacingRange: ClosedRange<Double> = 48...120
+    static let defaultSpacing: Double = 72
 
     private static let key = "thumbFan.v1"
 
@@ -102,6 +108,8 @@ final class FanStore {
         var slots: [FanSlot]
         var ticksOn: Bool?
         var haptics: HapticSettings?
+        var direction: SwipeDirection?
+        var spacing: Double?
     }
 
     init() {
@@ -116,14 +124,18 @@ final class FanStore {
                 if saved.ticksOn == false { haptics.tick = .off }
                 self.haptics = haptics
             }
+            direction = saved.direction ?? .auto
+            spacing = saved.spacing ?? Self.defaultSpacing
         } else {
             slots = Self.defaults
             haptics = HapticSettings()
+            direction = .auto
+            spacing = Self.defaultSpacing
         }
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(Saved(slots: slots, haptics: haptics)) {
+        if let data = try? JSONEncoder().encode(Saved(slots: slots, haptics: haptics, direction: direction, spacing: spacing)) {
             UserDefaults.standard.set(data, forKey: Self.key)
         }
     }
@@ -131,6 +143,8 @@ final class FanStore {
     func resetToDefaults() {
         slots = Self.defaults
         haptics = HapticSettings()
+        direction = .auto
+        spacing = Self.defaultSpacing
     }
 
     /// Camera has no public URL scheme, so it runs a Shortcut that the user

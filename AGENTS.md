@@ -53,4 +53,5 @@ Each extension is its own target with its own bundle ID (`com.devanknassa.featur
 
 ## History
 - 2026-12-14: App ID and App Store Connect app created; repo scaffolded (experiment list + Haptics); first Build passed on Xcode 26.6; first TestFlight upload succeeded (build 2; run 1 failed at upload with a 401 because the Issuer ID secret was wrong, since fixed).
+- 2026-12-16: Thumb Fan became swipe-anywhere (either hand, direction and spacing settings); see the spec.
 - 2026-12-15: Haptics experiment removed (its haptic options now live in Thumb Fan's Settings sheet). Added the "Open Thumb Fan" App Intent and App Shortcut (`App/AppShortcuts.swift`, `App/AppRouter.swift`): it shows under Settings → Action Button → Shortcut → Feature Creep, and opens the app straight to the fan. No extension or new capability needed.

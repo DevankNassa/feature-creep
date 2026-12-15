@@ -93,13 +93,15 @@ final class FanStore {
     static let maxSlots = 6
 
     var slots: [FanSlot] { didSet { save() } }
-    var ticksOn: Bool { didSet { save() } }
+    var haptics: HapticSettings { didSet { save() } }
 
     private static let key = "thumbFan.v1"
 
+    /// `ticksOn` is from the first build (before haptic settings); read only.
     private struct Saved: Codable {
         var slots: [FanSlot]
-        var ticksOn: Bool
+        var ticksOn: Bool?
+        var haptics: HapticSettings?
     }
 
     init() {
@@ -107,22 +109,28 @@ final class FanStore {
            let saved = try? JSONDecoder().decode(Saved.self, from: data),
            !saved.slots.isEmpty {
             slots = saved.slots
-            ticksOn = saved.ticksOn
+            if let haptics = saved.haptics {
+                self.haptics = haptics
+            } else {
+                var haptics = HapticSettings()
+                if saved.ticksOn == false { haptics.tick = .off }
+                self.haptics = haptics
+            }
         } else {
             slots = Self.defaults
-            ticksOn = true
+            haptics = HapticSettings()
         }
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(Saved(slots: slots, ticksOn: ticksOn)) {
+        if let data = try? JSONEncoder().encode(Saved(slots: slots, haptics: haptics)) {
             UserDefaults.standard.set(data, forKey: Self.key)
         }
     }
 
     func resetToDefaults() {
         slots = Self.defaults
-        ticksOn = true
+        haptics = HapticSettings()
     }
 
     /// Camera has no public URL scheme, so it runs a Shortcut that the user

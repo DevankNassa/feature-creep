@@ -21,7 +21,7 @@ project.yml       XcodeGen spec
 ## Adding an experiment
 
 1. Make a folder in `FeatureCreep/Experiments/<Name>/`.
-2. In it, add `extension Experiment { @MainActor static let <name> = Experiment(id:title:summary:systemImage:) { <View>() } }` and the view. See `Haptics/` for an example.
+2. In it, add `extension Experiment { @MainActor static let <name> = Experiment(id:title:summary:systemImage:) { <View>() } }` and the view. See `ThumbFan/` for an example.
 3. Add `.<name>` at the top of `Experiment.all` in `App/Experiment.swift`.
 4. If it needs a permission, add the usage string (`NS...UsageDescription`) under `info.properties` in `project.yml`.
 5. If it needs a capability (HealthKit, App Groups and so on), add an entitlements file to the target in `project.yml`. The app ID already has every capability that needs no approval from Apple, but the profile must be regenerated after the app ID changes.

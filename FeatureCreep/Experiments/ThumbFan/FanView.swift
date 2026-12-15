@@ -95,13 +95,13 @@ struct FanView: View {
                     caption("Start at the bottom-right corner", "Each slot ticks once as your thumb enters it. Let go to open.")
                 case .opened(let name):
                     bigWord("Opened", .primary)
-                    caption("Opening \(name)", "Firm tap on open.")
+                    caption("Opening \(name)", "Sweep again any time.")
                 case .cancelled:
                     bigWord("Cancel", Color(red: 1, green: 0.41, blue: 0.38))
-                    caption("Nothing opens", "Soft double buzz on cancel.")
+                    caption("Nothing opens", "Let go in the corner or off the arc to cancel.")
                 case .failed(let name):
                     bigWord("Didn't open", Color(red: 1, green: 0.41, blue: 0.38))
-                    caption("\(name) couldn't be opened", "Check its link or Shortcut name in Slots.")
+                    caption("\(name) couldn't be opened", "Check its link or Shortcut name in Settings.")
                 }
             }
         }
@@ -207,7 +207,7 @@ struct FanView: View {
                     active = true
                     ticks = 0
                     phase = .idle
-                    haptics.prepare()
+                    haptics.prepare(store.haptics)
                 }
                 thumb = value.location
                 let next = layout.slot(at: value.location, current: selected)
@@ -215,7 +215,7 @@ struct FanView: View {
                 if next != nil {
                     ticks += 1
                     // Fire on the touch event itself, never after an animation.
-                    if store.ticksOn { haptics.tick() }
+                    haptics.tick(store.haptics)
                 }
                 selected = next
             }
@@ -224,10 +224,10 @@ struct FanView: View {
                 active = false
                 selected = nil
                 if let picked {
-                    haptics.open()
+                    haptics.open(store.haptics)
                     open(picked)
                 } else {
-                    haptics.cancel()
+                    haptics.cancel(store.haptics)
                     phase = .cancelled
                 }
             }
@@ -241,35 +241,6 @@ struct FanView: View {
         phase = .opened(slot.name)
         openURL(url) { accepted in
             if !accepted { phase = .failed(slot.name) }
-        }
-    }
-}
-
-/// Selection ticks while sweeping, a firm tap on open, a soft double buzz on cancel.
-final class FanHaptics {
-    private let selection = UISelectionFeedbackGenerator()
-    private let firm = UIImpactFeedbackGenerator(style: .rigid)
-    private let soft = UIImpactFeedbackGenerator(style: .soft)
-
-    func prepare() {
-        selection.prepare()
-        firm.prepare()
-        soft.prepare()
-    }
-
-    func tick() {
-        selection.selectionChanged()
-        selection.prepare()
-    }
-
-    func open() {
-        firm.impactOccurred()
-    }
-
-    func cancel() {
-        soft.impactOccurred(intensity: 0.7)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { [soft] in
-            soft.impactOccurred(intensity: 0.7)
         }
     }
 }

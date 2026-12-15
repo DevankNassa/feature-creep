@@ -134,7 +134,9 @@ faster than tapping icons.
 - [x] Fan screen with 4 slots, right thumb, bottom-right corner
 - [x] One selection tick per slot, firm tap on open, cancel in the dead zone
 - [x] Slots set by link or Shortcut name, with a Test button
-- [ ] Action button and Control Center control that open the launcher (needs a widget extension target; see "Extensions" in AGENTS.md)
+- [x] Action button via the "Open Thumb Fan" App Shortcut (Settings → Action Button → Shortcut → Feature Creep); opens the app straight to the fan
+- [ ] Action button and Control Center *control* (needs a widget extension target; see "Extensions" in AGENTS.md)
+- [x] Haptic settings: style and strength for tick, open and cancel, with a Try button each
 - [x] VoiceOver list of slots
 
 **Later**

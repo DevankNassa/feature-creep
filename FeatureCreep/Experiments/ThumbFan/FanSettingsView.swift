@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Slot list: order is what the ticks count, so reordering matters.
-struct SlotSetupView: View {
+/// Slots (order is what the ticks count, so reordering matters) and haptics.
+struct FanSettingsView: View {
     @Bindable var store: FanStore
     @Environment(\.dismiss) private var dismiss
+    @State private var tester = FanHaptics()
 
     var body: some View {
         NavigationStack {
@@ -34,21 +35,31 @@ struct SlotSetupView: View {
                     Text("Order is what the ticks count. Touch and hold a slot to drag it. \(FanStore.minSlots) to \(FanStore.maxSlots) slots.")
                 }
 
-                Section {
-                    Toggle("Tick on each slot", isOn: $store.ticksOn)
-                } footer: {
-                    Text("Right hand only for now. Left hand, fan size and the Action button control come later.")
-                }
+                HapticSection(title: "Tick on each slot", options: FanFeel.tickOptions,
+                              feel: $store.haptics.tick, strength: $store.haptics.tickStrength,
+                              tester: tester,
+                              footer: "Plays as your thumb enters each slot while sweeping.")
+                HapticSection(title: "On open", options: FanFeel.openOptions,
+                              feel: $store.haptics.open, strength: $store.haptics.openStrength,
+                              tester: tester,
+                              footer: "Plays when you let go on a slot.")
+                HapticSection(title: "On cancel", options: FanFeel.cancelOptions,
+                              feel: $store.haptics.cancel, strength: $store.haptics.cancelStrength,
+                              tester: tester,
+                              footer: "Plays when you let go in the corner or off the arc. No haptics at all? Check Settings → Sounds & Haptics → System Haptics.")
 
                 Section {
-                    Button("Reset to the 4 default slots", role: .destructive) {
+                    Button("Reset haptics") {
+                        store.haptics = HapticSettings()
+                    }
+                    Button("Reset slots and haptics to defaults", role: .destructive) {
                         store.resetToDefaults()
                     }
                 } footer: {
-                    Text("The Camera slot runs a Shortcut named \u{201C}Open Camera\u{201D}. Make it once in Shortcuts: New Shortcut, add Open App, pick Camera.")
+                    Text("The Camera slot runs a Shortcut named \u{201C}Open Camera\u{201D}. Make it once in Shortcuts: New Shortcut, add Open App, pick Camera.\n\nAction button: Settings → Action Button → Shortcut → Feature Creep → Thumb Fan opens straight to the fan.")
                 }
             }
-            .navigationTitle("Slots")
+            .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
@@ -56,6 +67,52 @@ struct SlotSetupView: View {
                     Button("Done") { dismiss() }
                 }
             }
+        }
+    }
+}
+
+/// Picks a haptic for one moment of the fan, with a strength slider for taps
+/// and a button to feel it right away.
+private struct HapticSection: View {
+    let title: String
+    let options: [FanFeel]
+    @Binding var feel: FanFeel
+    @Binding var strength: Double
+    let tester: FanHaptics
+    let footer: String
+
+    var body: some View {
+        Section {
+            Picker("Haptic", selection: $feel) {
+                ForEach(options) { option in
+                    Text(option.label).tag(option)
+                }
+            }
+            .onChange(of: feel) { _, new in
+                tester.play(new, strength: strength)
+            }
+            if feel.hasStrength {
+                HStack {
+                    Image(systemName: "dial.low")
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    Slider(value: $strength, in: 0.2...1, step: 0.1, onEditingChanged: { editing in
+                        if !editing { tester.play(feel, strength: strength) }
+                    })
+                    .accessibilityLabel("Strength")
+                    .accessibilityValue("\(Int(strength * 100)) percent")
+                    Image(systemName: "dial.high")
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            if feel != .off {
+                Button("Try it") { tester.play(feel, strength: strength) }
+            }
+        } header: {
+            Text(title)
+        } footer: {
+            Text(footer)
         }
     }
 }

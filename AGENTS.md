@@ -7,7 +7,7 @@ The only test device is an iPhone 17 (iOS 26, supports Foundation Models). It in
 
 ## Rules
 - **No Mac.** Development happens on Linux. Never hand-edit or commit an `.xcodeproj`: change `project.yml` (XcodeGen). There's no local Swift compiler; GitHub Actions is the compiler.
-- One experiment per folder in `FeatureCreep/Experiments/<Name>/`, registered at the top of `Experiment.all` in `FeatureCreep/App/Experiment.swift`. Keep experiments independent of each other. See `Haptics/` for the pattern and `README.md` for the steps.
+- One experiment per folder in `FeatureCreep/Experiments/<Name>/`, registered at the top of `Experiment.all` in `FeatureCreep/App/Experiment.swift`. Keep experiments independent of each other. See `ThumbFan/` for the pattern (`ThumbFanExperiment.swift` registers it) and `README.md` for the steps.
 - **Public repo:** never commit certificates, profiles, `.p8` keys, passwords, IDs from App Store Connect beyond what's already here, or `.env` files. Secrets live only in GitHub Secrets. `.gitignore` blocks the usual signing files.
 - Before adding a capability, check it needs no approval from Apple (list below). Every permission prompt needs a usage string (`NS...UsageDescription`) under `info.properties` in `project.yml`, or the app crashes when it asks.
 - Work on `ai/<yyyy-mm-dd>-<short-name>` branches. Ask before pushing, merging into `main`, or running the release workflow.
@@ -53,3 +53,4 @@ Each extension is its own target with its own bundle ID (`com.devanknassa.featur
 
 ## History
 - 2026-12-14: App ID and App Store Connect app created; repo scaffolded (experiment list + Haptics); first Build passed on Xcode 26.6; first TestFlight upload succeeded (build 2; run 1 failed at upload with a 401 because the Issuer ID secret was wrong, since fixed).
+- 2026-12-15: Haptics experiment removed (its haptic options now live in Thumb Fan's Settings sheet). Added the "Open Thumb Fan" App Intent and App Shortcut (`App/AppShortcuts.swift`, `App/AppRouter.swift`): it shows under Settings → Action Button → Shortcut → Feature Creep, and opens the app straight to the fan. No extension or new capability needed.

@@ -1,14 +1,12 @@
 import SwiftUI
 
 struct ExperimentListView: View {
+    @State private var router = AppRouter.shared
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $router.path) {
             List(Experiment.all) { experiment in
-                NavigationLink {
-                    experiment.makeView()
-                        .navigationTitle(experiment.title)
-                        .navigationBarTitleDisplayMode(.inline)
-                } label: {
+                NavigationLink(value: experiment.id) {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(experiment.title)
@@ -22,6 +20,13 @@ struct ExperimentListView: View {
                 }
             }
             .navigationTitle("Feature Creep")
+            .navigationDestination(for: String.self) { id in
+                if let experiment = Experiment.all.first(where: { $0.id == id }) {
+                    experiment.makeView()
+                        .navigationTitle(experiment.title)
+                        .navigationBarTitleDisplayMode(.inline)
+                }
+            }
             .safeAreaInset(edge: .bottom) {
                 Text(BuildInfo.description)
                     .font(.caption2)

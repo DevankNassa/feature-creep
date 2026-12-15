@@ -2,8 +2,8 @@ import SwiftUI
 
 // Thumb Fan: a one-handed launcher. Spec: docs/experiments/thumb-fan.md.
 // This is the MVP's core question only: does opening apps by counting
-// ticks feel faster than tapping icons? The Action button control needs a
-// widget extension target, which comes later (see AGENTS.md, Extensions).
+// ticks feel faster than tapping icons? The Action button opens it through
+// `OpenThumbFanIntent`; a real Control needs a widget extension (AGENTS.md).
 extension Experiment {
     @MainActor static let thumbFan = Experiment(
         id: "thumb-fan",
@@ -24,13 +24,13 @@ struct ThumbFanView: View {
             .preferredColorScheme(.dark)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Slots", systemImage: "slider.horizontal.3") {
+                    Button("Settings", systemImage: "gearshape") {
                         showingSetup = true
                     }
                 }
             }
             .sheet(isPresented: $showingSetup) {
-                SlotSetupView(store: store)
+                FanSettingsView(store: store)
             }
     }
 }

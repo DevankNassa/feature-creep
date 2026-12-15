@@ -87,18 +87,18 @@ struct FanView: View {
             } else if active {
                 bigWord("0 ticks", .primary)
                 dots(filled: 0, color: .white)
-                caption("Sweep up along the arc", "Letting go here cancels.")
+                caption("Sweep anywhere: left is slot 1, up is the last", "Letting go here cancels.")
             } else {
                 switch phase {
                 case .idle:
                     bigWord("Sweep", .primary)
-                    caption("Start at the bottom-right corner", "Each slot ticks once as your thumb enters it. Let go to open.")
+                    caption("Start at the bottom-right corner", "The whole screen works: the direction from the corner picks the slot. Count the ticks, let go to open.")
                 case .opened(let name):
                     bigWord("Opened", .primary)
                     caption("Opening \(name)", "Sweep again any time.")
                 case .cancelled:
                     bigWord("Cancel", Color(red: 1, green: 0.41, blue: 0.38))
-                    caption("Nothing opens", "Let go in the corner or off the arc to cancel.")
+                    caption("Nothing opens", "Slide back to the corner and let go to cancel.")
                 case .failed(let name):
                     bigWord("Didn't open", Color(red: 1, green: 0.41, blue: 0.38))
                     caption("\(name) couldn't be opened", "Check its link or Shortcut name in Settings.")
@@ -140,6 +140,19 @@ struct FanView: View {
     private func rail(_ layout: FanLayout) -> some View {
         let deadActive = active && selected == nil
         return ZStack {
+            // Each slot's wedge runs out to the screen edge: the whole screen
+            // is active, so the thumb doesn't need to find the arc.
+            if let i = selected, store.slots.indices.contains(i) {
+                wedge(layout, from: layout.span * Double(i), to: layout.span * Double(i + 1))
+                    .fill(store.slots[i].color.fill.opacity(0.14))
+            }
+            ForEach(1..<max(store.slots.count, 1), id: \.self) { k in
+                Path { p in
+                    p.move(to: layout.point(radius: layout.deadZone, degrees: layout.span * Double(k)))
+                    p.addLine(to: layout.point(radius: layout.reach, degrees: layout.span * Double(k)))
+                }
+                .stroke(.white.opacity(0.07), lineWidth: 1)
+            }
             arc(layout, radius: layout.radius, from: 0, to: 90)
                 .stroke(.white.opacity(0.07), lineWidth: 92)
             arc(layout, radius: layout.radius + 46, from: 0, to: 90)
@@ -168,6 +181,17 @@ struct FanView: View {
         Path { p in
             p.addArc(center: layout.corner, radius: radius,
                      startAngle: .degrees(180 + from), endAngle: .degrees(180 + to), clockwise: false)
+        }
+    }
+
+    /// A slot's whole wedge, from the dead zone to past the screen edge.
+    private func wedge(_ layout: FanLayout, from: Double, to: Double) -> Path {
+        Path { p in
+            p.addArc(center: layout.corner, radius: layout.reach,
+                     startAngle: .degrees(180 + from), endAngle: .degrees(180 + to), clockwise: false)
+            p.addArc(center: layout.corner, radius: layout.deadZone,
+                     startAngle: .degrees(180 + to), endAngle: .degrees(180 + from), clockwise: true)
+            p.closeSubpath()
         }
     }
 

@@ -21,7 +21,7 @@ first (see Ways in).
 2. The launcher opens straight into a dimmed screen with the fan anchored in the corner under your thumb.
 3. You drag your thumb along the arc. Each slot you enter gives one tick and lights up.
 4. You lift your thumb. The highlighted app opens.
-5. To back out, you slide back to the corner or off the arc and lift; nothing opens.
+5. To back out, you slide back to the corner and lift; nothing opens.
 
 The ticks matter more than the visuals: after a week of use you should be able
 to count ticks without looking at the screen.
@@ -82,7 +82,7 @@ sweep moves through the slots in order and each slot gives exactly one tick.
 
 - Lift inside a slot: open that app.
 - Lift in the dead zone or after dragging back to the corner: cancel.
-- Drag well past the outer edge of the arc: cancel.
+- The whole screen is active (changed 2026-12-15, for eyes-free use): past the dead zone, the angle from the corner picks the slot however far the thumb goes. The corner is the only cancel.
 
 **Left and right hand**
 
@@ -153,7 +153,7 @@ the phone and changed:
 - The slot under the thumb wins, not the tick count (sweep to 3 and back to 2 opens slot 2).
 - It opens on release, with no hold.
 - Right hand only. 2 to 6 slots; defaults are Camera (Shortcut "Open Camera"), Messages, Maps, Music.
-- Slot centres sit on a radius of 59% of the screen width (max 260 pt), dead zone 25% of that, cancel past radius + 120 pt, 3° hysteresis at slot edges.
+- Slot centres sit on a radius of 59% of the screen width (max 260 pt), dead zone 25% of that, whole screen active past the dead zone, 3° hysteresis at slot edges.
 
 ## Open questions
 

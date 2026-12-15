@@ -46,7 +46,7 @@ struct FanSettingsView: View {
                 HapticSection(title: "On cancel", options: FanFeel.cancelOptions,
                               feel: $store.haptics.cancel, strength: $store.haptics.cancelStrength,
                               tester: tester,
-                              footer: "Plays when you let go in the corner or off the arc. No haptics at all? Check Settings → Sounds & Haptics → System Haptics.")
+                              footer: "Plays when you slide back to the corner and let go. No haptics at all? Check Settings → Sounds & Haptics → System Haptics.")
 
                 Section {
                     Button("Reset haptics") {

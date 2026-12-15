@@ -11,10 +11,12 @@ struct FanLayout {
     /// Angle 0° points left along the bottom edge, 90° points straight up.
     var corner: CGPoint { CGPoint(x: size.width, y: size.height) }
     var radius: CGFloat { min(size.width * 0.59, 260) }
-    /// Inside this the thumb selects nothing (lift here to cancel).
+    /// Inside this the thumb selects nothing (lift here to cancel). It's the
+    /// only cancel area: everywhere else on screen picks a slot by angle, so
+    /// the fan works without looking at it.
     var deadZone: CGFloat { radius * 0.25 }
-    /// Past this the thumb selects nothing either.
-    var outerLimit: CGFloat { radius + 120 }
+    /// Distance to the far corner, so wedges can be drawn to the screen edge.
+    var reach: CGFloat { hypot(size.width, size.height) }
     var span: Double { 90 / Double(max(count, 1)) }
     /// Extra angle the thumb must move past a boundary before the slot
     /// changes, so a thumb resting on an edge doesn't tick twice.
@@ -39,10 +41,11 @@ struct FanLayout {
         return (CGFloat(hypot(dx, dy)), atan2(dy, dx) * 180 / .pi)
     }
 
-    /// The slot under the thumb, or nil in the dead zone or off the arc.
+    /// The slot whose wedge holds the thumb, anywhere on screen, or nil in the
+    /// dead zone.
     func slot(at p: CGPoint, current: Int?) -> Int? {
         let (r, deg) = polar(p)
-        guard r >= deadZone, r <= outerLimit, deg >= -20, deg <= 110 else { return nil }
+        guard r >= deadZone, deg >= -20, deg <= 110 else { return nil }
         if let c = current,
            deg >= span * Double(c) - hysteresis,
            deg <= span * Double(c + 1) + hysteresis {
